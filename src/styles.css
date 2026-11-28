@@ -924,3 +924,6 @@ h1 span { display: block; font-size: 58px; } h1 strong { display: block; font-we
 .call-meter .mood-rattled, .call-meter .mood-cornered { border-color: oklch(.62 .19 28); color: oklch(.8 .12 28); }
 .call-meter .meter-note { margin: 0; font-size: .9em; color: var(--parchment); opacity: .85; }
 .call-meter .meter-pipe { margin: 0; font-family: ui-monospace, monospace; font-size: 12px; color: oklch(.8 .08 160); }
+
+/* Replaces the objective panel: a quiet reminder that Elias knows the next step. */
+.ask-elias { display: flex; align-items: center; gap: 8px; padding: 8px 14px; font-family: var(--font-label); font-size: var(--fs-label); letter-spacing: .05em; text-transform: uppercase; color: var(--parchment); opacity: .85; text-shadow: var(--hud-shadow); }

@@ -97,4 +97,8 @@ describe('interrogation', () => {
     expect(m.confrontedTitle).toBe('The knife'); expect(m.stress).toBeGreaterThanOrEqual(3); expect(['rattled', 'cornered']).toContain(m.mood);
     expect(callMood({ character: 'elias', question: 'hi', history: [], clues: [] })).toBeUndefined();
   });
+  it('Elias is told to give the next step when the player is lost (the HUD has no objective)', () => {
+    const msg = buildMessages(ctx({ question: 'What should I do now?', objective: 'Search the bookshelf' })).at(-1)!.content;
+    expect(msg).toMatch(/Current objective: Search the bookshelf/); expect(msg).toMatch(/sounds lost, tell them the next step/);
+  });
 });

@@ -134,6 +134,8 @@ export function buildMessages(ctx: TalkContext): { role: 'system' | 'user' | 'as
     const undiscussed = Object.entries(objects).filter(([id, o]) => !ctx.discussed.includes(id) && (o.room !== 'BACK STUDY' || ctx.clues.includes('knife'))).slice(0, 6).map(([, o]) => o.name).join(', ');
     situation.push(
       `Current room: ${ctx.room}. Current objective: ${ctx.objective}.`,
+      // The HUD shows no objective; Elias is where the player learns what to do next.
+      'If the player asks what to do, where to go, or sounds lost, tell them the next step from the current objective in your own words and in character (no keys or menus), without giving away who the killer is.',
       `Evidence the player has found: ${found}.`,
       `People the player has telephoned: ${ctx.calls.join(', ') || 'nobody yet'}.`,
       `Things not yet discussed (for nudges): ${undiscussed || 'none'}.`,

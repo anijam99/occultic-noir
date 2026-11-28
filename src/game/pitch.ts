@@ -61,29 +61,29 @@ export const PITCH_CALLOUTS: PitchCallout[] = [
     'POST api.inworld.ai/stt/v1/transcribe',
     'Authorization: Basic •••••',
     '{ modelId: "inworld/inworld-stt-1",',
-    '  audioEncoding: "LINEAR16", sampleRateHertz: 16000 }',
+    '  sampleRateHertz: 16000 }',
     '→ transcript: "How do I open this door?"',
-    'measured: 1.3 s median (6 live calls, 28 Nov)'] },
+    'measured: 1.3 s median, 6 live calls'] },
   { from: 14.7, to: 20.7, stage: 'llm', title: 'LLM via Inworld Router', caption: 'It gets his character sheet and what you know, and answers in character.', wire: [
     'POST api.inworld.ai/v1/chat/completions',
     '{ model: "openai/gpt-4o-mini", max_tokens: 150,',
-    '  system: Elias’s sheet · focus: sealed study door',
-    '          clues: card, diary · confession 🔒 locked }',
+    '  system: Elias’s sheet · focus: study door',
+    '  clues: card, diary · confession: 🔒 }',
     '→ "Not with fists. With words…" · 1.25 s median',
-    'fallbacks: mistral-small-latest → claude-haiku-5-5'] },
+    'fallbacks: mistral-small → claude-haiku-5-5'] },
   { from: 20.7, to: 30.9, stage: 'tts', title: 'Inworld TTS-2', caption: 'Each character answers in their own voice.', wire: [
     'POST /api/public/inworld-tts',
     '→ api.inworld.ai/tts/v1/voice:stream',
     '{ model_id: "inworld-tts-2",',
     '  voice_id: "{voice}" }',
     '→ MP3 chunks, played as they arrive',
-    'measured: first audio 0.34 s, whole line 0.77 s'] },
+    'measured: first audio 0.34 s · line 0.77 s'] },
   { from: 30.9, to: 38.3, stage: 'speak', loop: true, title: 'And round again', caption: 'You hear the answer and ask the next question.', wire: [
     'voice cache, checked before Inworld:',
     '  memory → IndexedDB → /voice/<hash>.mp3',
     '  hit:  recorded line plays in 6–52 ms',
     '  miss: Inworld TTS-2 streams it live',
-    'same question, same state: LLM reply cached, ~1 ms'] },
+    'same question + state: cached reply, ~1 ms'] },
 ];
 export const pitchCallout = (s: number) => PITCH_CALLOUTS.find(c => s >= c.from && s < c.to);
 

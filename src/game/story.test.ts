@@ -42,8 +42,8 @@ describe('the murder of Elias Crane', () => {
     expect(inspect(freshState(), 'telephone').modal).toBe('phone');
     expect(markCalled(markCalled(freshState(), 'lucien'), 'lucien').calls).toEqual(['lucien']);
   });
-  it('accusing needs the study open and the knife found', () => {
-    expect(canAccuse(freshState())).toBe(false); expect(canAccuse(open())).toBe(false);
+  it('the killer can be named from the start (demo rules), but not after the verdict', () => {
+    expect(canAccuse(freshState())).toBe(true); expect(canAccuse({ ...freshState(), ending: 'bound' })).toBe(false);
     expect(canAccuse(inspect(open(), 'body').state)).toBe(true);
   });
   it.each([['knife', 'contract'], ['photo', 'note'], ['feather', 'note'], ['cups', 'contract'], ['seal', 'note'], ['diary', 'contract']] as const)('names Samuel, the soul motive, and proof of who (%s) and why (%s)', (a, b) => {

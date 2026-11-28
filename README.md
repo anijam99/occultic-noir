@@ -115,6 +115,7 @@ Speech-to-text source, context sent, model or script intent, voice source, timin
 | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | Move (<kbd>Shift</kbd> to run) |
 | Mouse | Look (click to capture) |
 | <kbd>Tab</kbd> | Casebook |
+| <kbd>N</kbd> | Name the killer (also the gold button, top right) |
 | <kbd>Esc</kbd> | Pause / skip intro |
 | <kbd>`</kbd> | Debug view |
 

@@ -906,3 +906,7 @@ h1 span { display: block; font-size: 58px; } h1 strong { display: block; font-we
 @media (max-width: 860px) { .casefile-body { grid-template-columns: 1fr; } .casefile-nav { flex-direction: row; flex-wrap: wrap; } .casefile-actions { margin-top: 0; border-top: 0; padding-top: 0; flex-direction: row; } .cf-grid > li.open { grid-template-columns: 1fr; } }
 .casefile { height: min(88dvh, 920px); }
 .casefile-page { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--primary) 55%, transparent) transparent; }
+
+/* Always-visible accusation button on the HUD: solid gold so it reads on a projector. */
+.hud .hud-accuse { background: oklch(.78 .11 85); color: oklch(.12 .01 170); border: 1px solid oklch(.86 .1 85); min-height: 44px; padding: 0 18px; font-family: var(--font-label); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; box-shadow: 0 0 18px oklch(.78 .11 85 / .45); }
+.hud .hud-accuse:hover { filter: brightness(1.12); }

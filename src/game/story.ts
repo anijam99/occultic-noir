@@ -143,7 +143,8 @@ export function inspect(state:GameState,id:string):Inspection{
  return{state:next,lines:state.inspected.includes(id)?[o.followup]:o.lines,newClues,modal:o.action==='phone'?'phone':undefined};
 }
 export function markCalled(state:GameState,who:SuspectId):GameState{return state.calls.includes(who)?state:{...state,calls:[...state.calls,who]};}
-export function canAccuse(state:GameState){return!state.ending&&state.studyOpen&&state.clues.includes('knife');}
+/** Demo rules: the killer can be named at any time, even before any evidence is found. */
+export function canAccuse(state:GameState){return!state.ending;}
 /** Proof = one clue showing who did it plus one showing why. */
 export function proves(suspect:string,evidence:ClueId[]){if(evidence.length!==2||new Set(evidence).size!==2)return false;return evidence.some(c=>clues[c].who?.includes(suspect as SuspectId))&&evidence.some(c=>clues[c].why?.includes(suspect as SuspectId));}
 export type MotiveId='trial'|'soul'|'jealousy'|'revenge';

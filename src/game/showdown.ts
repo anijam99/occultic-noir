@@ -29,11 +29,11 @@ export function nameKiller(state: GameState, suspect: SuspectId): { state: GameS
   if (suspect === puzzles.killer) return { state, outcome: 'prove' };
   return { state: { ...state, wrongAnswers: state.wrongAnswers + 1, ending: 'bound' }, outcome: 'deny' };
 }
-/** Step 2: one piece of evidence. `misses` is how many weak ones were named already (one is forgiven). */
-export function presentProof(state: GameState, clue: ClueId, misses: number): { state: GameState; outcome: 'crack' | 'scoff' | 'fail' | 'missing' } {
-  if (!state.clues.includes(clue)) return { state, outcome: 'missing' };
-  if (DECISIVE.includes(clue)) return { state: { ...state, ending: 'released' }, outcome: 'crack' };
-  if (misses >= 1) return { state: { ...state, wrongAnswers: state.wrongAnswers + 1, ending: 'bound' }, outcome: 'fail' };
+/** Step 2: the proof. Demo rules: naming decisive evidence cracks him whether or not it was found; anything weaker
+ * (or no clue at all) is scoffed at once, and a second push breaks him under pressure. Only a wrong name loses. */
+export function presentProof(state: GameState, clue: ClueId | null, misses: number): { state: GameState; outcome: 'crack' | 'scoff' | 'pressure' } {
+  if (clue && DECISIVE.includes(clue)) return { state: { ...state, ending: 'released' }, outcome: 'crack' };
+  if (misses >= 1) return { state: { ...state, ending: 'released' }, outcome: 'pressure' };
   return { state, outcome: 'scoff' };
 }
 
@@ -46,6 +46,8 @@ export const SHOWDOWN = {
   } satisfies Partial<Record<SuspectId, string>>,
   scoff: 'That? That proves nothing. You’re guessing, and you know it.',
   last: 'You’ve got nothing. Goodnight, neighbour.',
+  /** Samuel breaking under pressure when the player keeps pushing without decisive proof. */
+  pressure: 'Stop. Please, stop… All right. It was me. I did it so the Broker could never have him.',
   crack: {
     knife: 'My knife. I blessed it myself… All right. It was me.',
     feather: 'That’s mine. I never shed where he could see… Yes. It was me.',

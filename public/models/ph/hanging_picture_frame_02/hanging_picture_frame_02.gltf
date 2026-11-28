@@ -1,0 +1,324 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.1.1",
+    "version": "2.0"
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 6,
+      "bufferView": 0,
+      "byteOffset": 0
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 4404,
+      "bufferView": 0,
+      "byteOffset": 12
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 6,
+      "bufferView": 0,
+      "byteOffset": 8820
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 4,
+      "max": [
+        0.30354297161102295,
+        0.1456594318151474,
+        0.009396607056260109
+      ],
+      "min": [
+        -0.3005182445049286,
+        -0.2083541750907898,
+        0.009396420791745186
+      ],
+      "bufferView": 1,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 4,
+      "bufferView": 1,
+      "byteOffset": 12
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 4,
+      "bufferView": 1,
+      "byteOffset": 24
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 1455,
+      "max": [
+        0.3762068748474121,
+        0.22135353088378906,
+        0.035109858959913254
+      ],
+      "min": [
+        -0.37560656666755676,
+        -0.27864643931388855,
+        0.0020347151439636946
+      ],
+      "bufferView": 2,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 1455,
+      "bufferView": 2,
+      "byteOffset": 12
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 1455,
+      "bufferView": 2,
+      "byteOffset": 24
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 4,
+      "max": [
+        0.3000468909740448,
+        0.1468544453382492,
+        0.010662279091775417
+      ],
+      "min": [
+        -0.30122387409210205,
+        -0.2041473686695099,
+        0.01066209003329277
+      ],
+      "bufferView": 3,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 4,
+      "bufferView": 3,
+      "byteOffset": 12
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 4,
+      "bufferView": 3,
+      "byteOffset": 24
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 8832,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 8832,
+      "byteLength": 128,
+      "byteStride": 32,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 8960,
+      "byteLength": 46560,
+      "byteStride": 32,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 55520,
+      "byteLength": 128,
+      "byteStride": 32,
+      "target": 34962
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    },
+    {
+      "source": 4,
+      "sampler": 0
+    },
+    {
+      "source": 3,
+      "sampler": 0
+    },
+    {
+      "source": 5,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "hanging_picture_frame_02_artwork_nor_gl.png",
+      "mimeType": "image/jpeg",
+      "uri": "textures/hanging_picture_frame_02_artwork_nor_gl_1k.jpg"
+    },
+    {
+      "name": "hanging_picture_frame_02_artwork_diff.png",
+      "mimeType": "image/jpeg",
+      "uri": "textures/hanging_picture_frame_02_artwork_diff_1k.jpg"
+    },
+    {
+      "name": "hanging_picture_frame_02_artwork_roughness",
+      "mimeType": "image/jpeg",
+      "uri": "textures/hanging_picture_frame_02_artwork_roughness_1k.jpg"
+    },
+    {
+      "name": "hanging_picture_frame_02_nor_gl",
+      "mimeType": "image/jpeg",
+      "uri": "textures/hanging_picture_frame_02_nor_gl_1k.jpg"
+    },
+    {
+      "name": "hanging_picture_frame_02_diff",
+      "mimeType": "image/jpeg",
+      "uri": "textures/hanging_picture_frame_02_diff_1k.jpg"
+    },
+    {
+      "name": "hanging_picture_frame_02_metallic-hanging_picture_frame_02_roughness",
+      "mimeType": "image/jpeg",
+      "uri": "textures/hanging_picture_frame_02_arm_1k.jpg"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "hanging_picture_frame_02.bin",
+      "byteLength": 55648
+    }
+  ],
+  "materials": [
+    {
+      "name": "hanging_picture_frame_02_artwork",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    },
+    {
+      "name": "hanging_picture_frame_02",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 3
+        },
+        "metallicRoughnessTexture": {
+          "index": 5
+        }
+      },
+      "normalTexture": {
+        "index": 4
+      }
+    },
+    {
+      "name": "hanging_picture_frame_02_glass",
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 3
+        },
+        "metallicRoughnessTexture": {
+          "index": 5
+        }
+      },
+      "normalTexture": {
+        "index": 4
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Cube.009",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 3,
+            "NORMAL": 4,
+            "TEXCOORD_0": 5
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        },
+        {
+          "attributes": {
+            "POSITION": 6,
+            "NORMAL": 7,
+            "TEXCOORD_0": 8
+          },
+          "mode": 4,
+          "material": 1,
+          "indices": 1
+        },
+        {
+          "attributes": {
+            "POSITION": 9,
+            "NORMAL": 10,
+            "TEXCOORD_0": 11
+          },
+          "mode": 4,
+          "material": 2,
+          "indices": 2
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "hanging_picture_frame_02",
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0
+}

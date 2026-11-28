@@ -1,0 +1,232 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.1.1",
+    "version": "2.0"
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 8502,
+      "bufferView": 0,
+      "byteOffset": 0
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 4881,
+      "bufferView": 0,
+      "byteOffset": 17004
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 1853,
+      "max": [
+        0.10435400903224945,
+        0.19972020387649536,
+        0.10879266262054443
+      ],
+      "min": [
+        -0.10757288336753845,
+        -0.0002098801196552813,
+        -0.10714860260486603
+      ],
+      "bufferView": 1,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 1853,
+      "bufferView": 1,
+      "byteOffset": 12
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 1853,
+      "bufferView": 1,
+      "byteOffset": 24
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 1047,
+      "max": [
+        0.10801897197961807,
+        0.05059736222028732,
+        0.10282550007104874
+      ],
+      "min": [
+        -0.12219585478305817,
+        -0.02078302577137947,
+        -0.1059984341263771
+      ],
+      "bufferView": 2,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 1047,
+      "bufferView": 2,
+      "byteOffset": 12
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 1047,
+      "bufferView": 2,
+      "byteOffset": 24
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 26768,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 26768,
+      "byteLength": 59296,
+      "byteStride": 32,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 86064,
+      "byteLength": 33504,
+      "byteStride": 32,
+      "target": 34962
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "wicker_basket_02_nor_gl",
+      "mimeType": "image/jpeg",
+      "uri": "textures/wicker_basket_02_nor_gl_1k.jpg"
+    },
+    {
+      "name": "wicker_basket_02_diff",
+      "mimeType": "image/jpeg",
+      "uri": "textures/wicker_basket_02_diff_1k.jpg"
+    },
+    {
+      "name": "wicker_basket_02_rough",
+      "mimeType": "image/jpeg",
+      "uri": "textures/wicker_basket_02_arm_1k.jpg"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "wicker_basket_02.bin",
+      "byteLength": 119568
+    }
+  ],
+  "materials": [
+    {
+      "name": "wicker_basket_02",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "mesh",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 2,
+            "NORMAL": 3,
+            "TEXCOORD_0": 4
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    },
+    {
+      "name": "mesh.001",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 5,
+            "NORMAL": 6,
+            "TEXCOORD_0": 7
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 1
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "wicker_basket_02_base",
+      "mesh": 0
+    },
+    {
+      "name": "wicker_basket_02_lid",
+      "translation": [
+        0.14905740320682526,
+        0.0994185134768486,
+        -0.03513522446155548
+      ],
+      "rotation": [
+        0.3215941786766052,
+        0.670600950717926,
+        -0.40621256828308105,
+        0.5309076905250549
+      ],
+      "mesh": 1
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1
+      ]
+    }
+  ],
+  "scene": 0
+}

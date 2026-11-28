@@ -1,0 +1,21 @@
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { useInworldTts } from './useInworldTts';
+const mocks = vi.hoisted(() => ({ speak: vi.fn(), prefetch: vi.fn() }));
+vi.mock('@/lib/inworldTts', () => ({ speak: mocks.speak, prefetch: mocks.prefetch }));
+afterEach(() => vi.clearAllMocks());
+it('stops the previous line, supports stop, and stops on unmount', () => {
+  const stops = [vi.fn(), vi.fn(), vi.fn()];
+  for (const stop of stops) mocks.speak.mockReturnValueOnce({ stop, done: new Promise(() => {}), audio: {} });
+  const { result, unmount } = renderHook(() => useInworldTts());
+  act(() => { result.current.speak('First'); });
+  expect(result.current.speaking).toBe(true);
+  act(() => { result.current.speak('Second'); });
+  expect(stops[0]).toHaveBeenCalledOnce();
+  act(() => { result.current.stop(); });
+  expect(stops[1]).toHaveBeenCalledOnce();
+  expect(result.current.speaking).toBe(false);
+  act(() => { result.current.speak('Third'); });
+  unmount();
+  expect(stops[2]).toHaveBeenCalledOnce();
+});

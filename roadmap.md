@@ -1,0 +1,43 @@
+# The Last Inquest
+- [x] Add Inworld streaming speech for Crane’s intro/dialogue, cancellation and mute; real intro playback completed, muted intro made no request, Ask Crane/Skip/Continue verified, all 36 checks passed; not published.
+- [x] Male Crane voice (Conrad, Clive fallback), cold open + case file + concrete first objective, diegetic dialogue with contextual key prompts, performance pass with TTS caching; not published.
+- [x] Refine the record-player lean with folded arms, remove both detective hats and reveal styled hair; desktop/current-screen gameplay views and 8 pose/navigation checks passed.
+- [x] Replace the cartoon detective with an adult-proportioned licensed model and a stationary record-player lean; desktop/current-screen screenshots verified both appearances, 28 rule tests passed.
+- [x] Source a licensed detective model; add animated hat-and-cigar silhouette and murdered body with blood.
+- [x] Remove the kitchen dining table/chairs and move the Ouija board to the counter; verify placement and navigation.
+- [x] Rewrite 30 object stories, 15 clues, separate alibis, comparable seals and flexible accusation rules.
+- [x] Add Ghost Sight, reversed ribbon, three records, string board and memory flashes.
+- [x] Upgrade lighting, blinds, neon, haze, dust, procedural surfaces and furniture.
+- [x] Add smooth movement, whole-object targeting, document examination, moving mechanisms and touch controls.
+- [x] Verify rules, unexpected order, save round trips and desktop/mobile title rendering; 21 tests passed.
+- [ ] Complete the full browser ending check: sandbox automation timed out at the study lock.
+- [x] Measure 60fps, sound and 20–30-minute duration on real hardware; sandbox has software rendering only.
+- [x] Music audible (louder, confirmed playing)
+- [x] Book spine textures on both shelves
+- [x] Kitchen + bathroom rooms
+- [ ] Remaining gamedev skills (save-systems, dialogue-systems, performance, shaders, puzzle, three.js x2) — waiting on user approval
+- [x] Desk drawer attached to desk
+- [x] Occult items around apartment
+- [x] Kitchen as sectioned-off part of living room
+- [x] Round 3: smooth mouse look/movement (pointer lock, spike rejection, per-frame apply, invert Y)
+- [x] Round 3: plain-language copy for title, taglines, interstitials
+- [x] Round 3: inspect pop-ups only for book, body, door, phone; others one-line subtitle
+- [x] Round 3: compact grouped menus (pause, title, settings)
+- [x] Round 4: voice conversation with Crane (push-to-talk, mic check, HUD module, settings), inspectable body
+- [x] Queue: seamless music loops, fades, ducking under speech
+- [x] Queue: synthesized noir SFX for every interaction + Sound effects/Voice sliders
+- [x] Queue: "Built with" Lovable + Inworld logos on title, Technology section in credits
+- [x] Fix inaudible SFX: shared gesture-resumed audio graph, recorded footsteps/object/UI/ghost sounds, Audio test buttons, browser signal verification.
+- [x] Rework the trailer as a clear four-beat first-person how-to clip: exact title button “How it works (10 seconds clip)”, readable captions/key badges, one cached Crane answer, Ghost Sight/evidence/casebook steps, skip/title return; 15 seconds for readability; browser-checked; not published.
+- [x] Make rain read as rain with 150 instanced elongated layered streaks, window rivulets/highlights, sill ripples and faint mist; soft CC0 indoor rain low-passed at 3.2 kHz, −6 dB base gain, deeper speech ducking, subtle CC0 thunder 60–120 seconds apart, saved Rain/ambience slider, credits and browser level verification.
+
+- [x] 30-second story-driven How it works clip (hook, stakes, talk, theory, ghost sight, accusation)
+- [x] Rain default 28%, music ~8 dB above rain
+- [x] Opening cinematic (~25 s): replaces the cold open on new games; investigator silhouette for third-person shots, glowing train ticket reveal, retimed sound (racing heartbeat, ticking clock, whooshes, stingers), YOU line styled in amber on the left.
+- [x] Voice-only: removed the talk text box, T key, typing preference and 'type instead' copy; blocking Microphone needed panel (after the opening clip, or on a silent recording); spoken accusation (say the name, confirm by saying yes or clicking); voiceOnly.test.ts fails if a talk text input returns.
+- [x] New story (story.md, characters.md): Elias murdered Friday, possessed neighbour, Assize of Souls at dawn; Ghost Sight, combination lock, records, wardrobe key, string board and memory flashes removed; study sealed by a gold Warden's Seal opened by reciting the grimoire's counter-verse; working telephone to Odessa (witch), Samuel (partner, the killer) and Lark (vampire), each with an AI persona and voice; 11 new clues with who/why proof.
+- [x] Typing as an alternative to voice everywhere; removed object highlight boxes; per-object memory in Elias's context; 60-second Demo pitch trailer on the title screen (tomato scene, phone calls, verdict).
+- [x] Narrated demo pitch (narrator voice + characters, ~66 s); one-chance verdict with a required motive; repository → edge cache → Inworld → browser speech order with `npm run voices`; quieter footsteps.
+- [x] No more cut-off voice lines (cinematic clock holds for speech; subtitles wait for audio); narrator voice Hades, fallback Edward (Clive removed); telephone filter on callers; Kenney CC0 low-poly armchair/bed/nightstand/side table and a modelled rotary phone.
+- [x] Fixed demo-pitch flicker between shots; ghostly see-through Elias at the record player; window seated in the wall with a casing (no gap).
+- [x] Polish: title corner labels removed; cigar seated in the ghost's mouth (and a reason for it); black human-model silhouette for the player in cinematics; soft rain patter; 'afterlife court' wording; Lark unaware of the death and no riddles; Samuel pretends Elias is alive; Odessa just sensed it. Changed voice lines regenerated (still 5.0 min).

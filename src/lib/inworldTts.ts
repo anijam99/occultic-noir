@@ -65,7 +65,7 @@ async function fromRepository(text: string, voiceId: string | undefined): Promis
 let inworldDownUntil = 0;
 export const inworldUnavailable = () => Date.now() < inworldDownUntil;
 type Profile = { gender: 'male' | 'female'; pitch: number; rate: number };
-const PROFILES: Record<string, Profile> = { Conrad: { gender: 'male', pitch: .75, rate: .95 }, Hades: { gender: 'male', pitch: .6, rate: .88 }, Edward: { gender: 'male', pitch: .9, rate: .95 }, Ashley: { gender: 'female', pitch: 1.05, rate: 1 }, Dennis: { gender: 'male', pitch: 1.05, rate: .92 }, Alex: { gender: 'male', pitch: 1.3, rate: 1.12 } };
+const PROFILES: Record<string, Profile> = { Conrad: { gender: 'male', pitch: .75, rate: .95 }, Hades: { gender: 'male', pitch: .6, rate: .88 }, Edward: { gender: 'male', pitch: .9, rate: .95 }, Ashley: { gender: 'female', pitch: 1.05, rate: 1 }, Morgana: { gender: 'female', pitch: .9, rate: .95 }, Dennis: { gender: 'male', pitch: 1.05, rate: .92 }, Alex: { gender: 'male', pitch: 1.3, rate: 1.12 } };
 const FEMALE = /female|woman|samantha|victoria|karen|moira|tessa|fiona|zira|susan|allison|ava|serena|kate|veena|hazel|libby|sonia|aria|jenny|emma|amy|joanna|salli|kimberly/i;
 const MALE = /\bmale|\bman\b|daniel|alex|fred|arthur|oliver|thomas|tom\b|david|mark|george|ryan|guy|james|rishi|aaron|gordon|brian|matthew|joey|justin/i;
 let voicesReady: Promise<SpeechSynthesisVoice[]> | undefined;

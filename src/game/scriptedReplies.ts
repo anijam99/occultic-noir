@@ -4,7 +4,7 @@
  * Used when /api/public/crane-talk cannot reach the LLM (no Inworld credits, offline,
  * rate-limited) and as an instant first answer for the questions new players actually ask.
  * Every line is fixed text, so `allScriptedLines()` can be fed to `npm run voices`
- * to pre-generate Conrad / Ashley / Dennis / Alex audio once Inworld credits are back.
+ * to pre-generate Conrad / Morgana / Dennis / Alex audio once Inworld credits are back.
  *
  * Rules kept from the live prompts: in period (1936), at most two short sentences,
  * never recite the counter-verse, never name Samuel before the player has the proof,

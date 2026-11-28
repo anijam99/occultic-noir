@@ -47,7 +47,7 @@ All Inworld calls are made from the server, with `INWORLD_API_KEY` read inside t
 |---|---|---|---|
 | Speech-to-text | `https://api.inworld.ai/stt/v1/transcribe` | `inworld/inworld-stt-1`, 16 kHz mono LINEAR16 | `src/lib/craneTalkEndpoint.ts` (`transcribe`) |
 | Character replies | `https://api.inworld.ai/v1/chat/completions` (Router) | `openai/gpt-4o-mini`, then `mistral/mistral-small-latest` if the first fails; `max_tokens` 150 | `src/lib/craneTalkEndpoint.ts` (`complete`) |
-| Voices | `https://api.inworld.ai/tts/v1/voice:stream` | `inworld-tts-2`: Elias **Conrad**, Odessa **Ashley**, Samuel **Dennis**, Lark **Alex**, pitch narrator **Hades**; **Edward** stands in if a voice errors | `src/lib/inworldEndpoint.ts`, `src/game/characters.ts` |
+| Voices | `https://api.inworld.ai/tts/v1/voice:stream` | `inworld-tts-2`: Elias **Conrad**, Odessa **Morgana**, Samuel **Dennis**, Lark **Alex**, pitch narrator **Hades**; **Edward** stands in if a voice errors | `src/lib/inworldEndpoint.ts`, `src/game/characters.ts` |
 | Voice list | `https://api.inworld.ai/voices/v1/voices` | swaps a missing voice for one of the same gender | `src/lib/inworldEndpoint.ts` (`pickVoice`) |
 
 The talk route also checks that each request comes from the game (origin and a custom header) and rate-limits each session.

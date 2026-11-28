@@ -51,7 +51,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     ],
   },
   odessa: {
-    id: 'odessa', name: 'Odessa Vane', tag: 'Odessa Vane', role: 'The witch · on the telephone', voiceId: 'Ashley', phone: 'GRamercy 7-0413',
+    id: 'odessa', name: 'Odessa Vane', tag: 'Odessa Vane', role: 'The witch · on the telephone', voiceId: 'Morgana', phone: 'GRamercy 7-0413',
     greeting: 'Vane. If this is about the dead detective, I already know, and no, I am not sending flowers.',
     afterCall: 'Still charming. Still terrifying. I miss her the way you miss a toothache.',
     personality: [

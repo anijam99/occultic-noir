@@ -48,7 +48,7 @@ Every character answers aloud in two sentences or fewer and stays in 1936. None 
 
 **Role:** Witch, hex-breaker and herbalist of Bleecker Street. 39. Elias's ex-girlfriend.
 **Phone:** GRamercy 7-0413.
-**Voice:** Inworld `Ashley`.
+**Voice:** Inworld `Morgana`.
 
 ### Personality
 

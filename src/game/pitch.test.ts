@@ -7,25 +7,36 @@ import { CHARACTERS } from './characters';
 import { scriptedVoiceLines } from './voiceLines';
 
 describe('Technical Demo', () => {
-  it('runs 30 to 45 seconds and the camera path covers it with slow moves', () => {
-    expect(PITCH_DURATION).toBeGreaterThanOrEqual(30); expect(PITCH_DURATION).toBeLessThanOrEqual(45);
+  it('runs under a minute and the camera path covers it with slow moves', () => {
+    expect(PITCH_DURATION).toBeGreaterThanOrEqual(30); expect(PITCH_DURATION).toBeLessThan(60);
     expect(PITCH_FRAMES[0]!.start).toBe(0); expect(PITCH_FRAMES.at(-1)!.end).toBe(PITCH_DURATION);
     for (let i = 1; i < PITCH_FRAMES.length; i++) expect(PITCH_FRAMES[i]!.start).toBe(PITCH_FRAMES[i - 1]!.end);
     for (const f of PITCH_FRAMES) expect(Math.hypot(f.to[0] - f.from[0], f.to[2] - f.from[2]) / (f.end - f.start)).toBeLessThan(.4);
     for (let t = 0; t < PITCH_DURATION; t += .5) expect(pitchCamera(t).position[1]).toBeGreaterThan(1.3);
   });
-  it('walks the five plain nodes in order, one at a time, then the caching card', () => {
-    expect(PITCH_CALLOUTS.map(c => c.focus ? 'focus' : c.loop ? 'loop' : c.stage)).toEqual(['focus', 'speak', 'stt', 'llm', 'tts', 'loop']);
+  it('explains the five innovations in order, each voiced by the narrator as its caption', () => {
+    expect(PITCH_CALLOUTS.map(c => c.title)).toEqual(['Look at anything', 'Look at anything', 'Character agents', 'Director agent', 'Interrogation', 'Caching']);
+    expect(PITCH_CALLOUTS.map(c => c.focus ? 'focus' : c.loop ? 'loop' : c.stage)).toEqual(['focus', 'focus', 'llm', 'tts', 'stt', 'loop']);
+    for (const c of PITCH_CALLOUTS) expect(PITCH_LINES.some(l => l.who === 'narrator' && l.text === c.caption && l.at < c.to && l.until > c.from), c.title).toBe(true);
     expect(PITCH_CARDS).toHaveLength(0);
     expect(FLOW.map(n => n.id)).toEqual(['speak', 'stt', 'llm', 'tts']);
     expect(JSON.stringify(PITCH_CALLOUTS) + JSON.stringify(PITCH_CARDS)).not.toMatch(/round trip/i);
     for (const c of PITCH_CALLOUTS) { expect(c.wire.length).toBeLessThanOrEqual(6); expect(c.wire.join(' ')).not.toMatch(/offline|scripted/i); expect(c.wire.join(' ')).not.toMatch(/Basic (?!•)/); }
-    expect(PITCH_CALLOUTS.find(c => c.stage === 'stt')!.wire.join(' ')).toMatch(/inworld-stt-1/);
+    expect(PITCH_CALLOUTS.find(c => c.stage === 'stt')!.wire.join(' ')).toMatch(/Inworld STT/);
+    expect(PITCH_CALLOUTS.find(c => c.stage === 'tts')!.wire.join(' ')).toMatch(/\[say /);
     for (const c of PITCH_CALLOUTS) expect(c.caption.split(' ').length).toBeLessThanOrEqual(22);
     for (let i = 1; i < PITCH_CALLOUTS.length; i++) expect(PITCH_CALLOUTS[i]!.from).toBeGreaterThanOrEqual(PITCH_CALLOUTS[i - 1]!.to);
     for (const c of PITCH_CALLOUTS) expect(c.to - c.from).toBeGreaterThanOrEqual(2.99);
-    const you = PITCH_LINES.find(l => l.who === 'you')!; expect(pitchCallout(you.at)?.stage).toBe('speak');
+    const you = PITCH_LINES.find(l => l.who === 'you')!; expect(pitchCallout(you.at)?.focus?.name).toBe('Sealed study door');
     expect(pitchPanel(PITCH_DURATION - 1)).toBe('end');
+  });
+  it('shows the in-game call panel during the interrogation, with the shout in the player’s line', () => {
+    const c = PITCH_CALLOUTS.find(x => x.title === 'Interrogation')!;
+    expect(c.call?.who).toBe('odessa');
+    const shout = PITCH_LINES.find(l => l.who === 'you' && l.at >= c.from && l.until <= c.to)!;
+    expect(shout.text).toMatch(/^\[shout/);
+    expect(c.call!.listen[0]).toBeLessThanOrEqual(shout.at); expect(c.call!.moods[0]!.at).toBeGreaterThanOrEqual(shout.until);
+    expect(JSON.stringify(PITCH_LINES) + JSON.stringify(PITCH_CALLOUTS)).not.toMatch(/infinite craft/i);
   });
   it('shows two suspects with their own voices', () => {
     expect(PITCH_CALLS.length).toBeGreaterThanOrEqual(2);

@@ -10,7 +10,7 @@ export const FALLBACK_VOICE_ID = 'Edward';
 const MAX_TEXT_CHARS = 1000;
 const VOICE_ID_PATTERN = /^[A-Za-z0-9_\-]{1,64}$/;
 /** The gender each character's voice should have, so a missing voice is swapped for a matching one. */
-export const VOICE_GENDER: Record<string, 'male' | 'female'> = { Conrad: 'male', Hades: 'male', Edward: 'male', Dennis: 'male', Alex: 'male', Ashley: 'female', Olivia: 'female' };
+export const VOICE_GENDER: Record<string, 'male' | 'female'> = { Conrad: 'male', Hades: 'male', Edward: 'male', Dennis: 'male', Alex: 'male', Ashley: 'female', Morgana: 'female', Olivia: 'female' };
 /** Bump to regenerate every cached line (e.g. after changing the TTS model or config). */
 const CACHE_VERSION = 'v1';
 

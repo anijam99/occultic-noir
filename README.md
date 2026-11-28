@@ -42,6 +42,8 @@ The same loop could train real investigators. A police academy could use it as a
 | 👻 | A ghost who stays with you | Elias, the murdered detective, answers in character, remembers what you asked, and fades as dawn gets closer. |
 | ☎️ | Three suspects | A witch, a vampire and an angel, each with a voice, a temper and secrets. Ask the operator to put you through. |
 | 🗣️ | No dialogue menus | You ask your own questions. They hear what you're looking at, and how you say it: shout at Odessa and she hangs up. |
+| 🌡️ | Interrogation meter | On every call you see the suspect's stress and trust, their mood, the evidence you just put to them, and which Inworld pieces answered. |
+| 🎬 | Speech director | Before a live reply is spoken, the game adds Inworld TTS-2 steering tags and pauses to suit the character and their stress: Samuel sighs and trembles when cornered, Lark laughs at his own jokes. The words never change. |
 | 📼 | Testimony | What the suspects tell you is kept in the casebook, in their own voices. |
 | 🪄 | Words that matter | The sealed study opens only if you find the right words and say them. |
 | ⚖️ | The showdown | Name the killer to their face. When they say "Prove it", name one piece of evidence. One verdict. |

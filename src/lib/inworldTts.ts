@@ -1,5 +1,6 @@
 import { connectVoiceElement, setVoiceBusVolume } from './audioEngine';
 import { fadedVoice } from '@/game/dawn';
+import { plainSpeech } from '@/game/director';
 import { voiceFileHashAsync } from './voiceHash';
 import { countInworld, logTts, noteInworldStatus } from './debugLog';
 
@@ -91,7 +92,8 @@ function browserSpeak(text: string, voiceId: string | undefined, signal: AbortSi
   if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return Promise.reject(new Error('No speech available.'));
   return browserVoices().then(voices => new Promise<void>((resolve, reject) => {
     if (signal.aborted) { reject(new DOMException('Speech stopped.', 'AbortError')); return; }
-    const u = new SpeechSynthesisUtterance(text); const profile = PROFILES[voiceId ?? DEFAULT_VOICE] ?? PROFILES[DEFAULT_VOICE]!;
+    // The browser voice would read the director's [tags] and <break /> pauses aloud, so they come off first.
+    const u = new SpeechSynthesisUtterance(plainSpeech(text)); const profile = PROFILES[voiceId ?? DEFAULT_VOICE] ?? PROFILES[DEFAULT_VOICE]!;
     const v = chooseBrowserVoice(voices, voiceId); if (v) u.voice = v;
     // The browser voice can't be routed through the phone filter, so callers on the backup voice just sound a little thinner.
     u.pitch = profile.pitch; u.rate = profile.rate; u.volume = voiceVolume * (phone ? .85 : 1);

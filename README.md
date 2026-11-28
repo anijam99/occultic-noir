@@ -7,7 +7,7 @@ New York, 1936. Detective Elias Crane was murdered in his own sealed study, and 
 </p>
 
 <p align="center">
-<a href="https://pixel-perfect-replay-40349.lovable.app"><b>▶️ Play it</b></a> &nbsp;·&nbsp;
+<a href="https://occultic-noir.lovable.app"><b>▶️ Play it</b></a> &nbsp;·&nbsp;
 <a href="#-how-it-works"><b>🧠 How it works</b></a> (also in-game: <i>▶ Technical Demo</i>) &nbsp;·&nbsp;
 <a href="docs/ARCHITECTURE.md"><b>📐 Architecture</b></a>
 </p>

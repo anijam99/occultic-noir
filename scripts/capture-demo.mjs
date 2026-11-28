@@ -26,7 +26,7 @@ function loadPlaywright() {
 }
 const { chromium } = loadPlaywright();
 
-const URL = process.env.CAPTURE_URL ?? 'https://pixel-perfect-replay-40349.lovable.app';
+const URL = process.env.CAPTURE_URL ?? 'https://occultic-noir.lovable.app';
 const OUT = join(process.cwd(), 'docs', 'video');
 const CLIPS = [
   { name: 'trailer', button: /^Trailer$/, query: '?reel=trailer' },

@@ -63,7 +63,7 @@ The talk route also checks that each request comes from the game (origin and a c
 
 ## How Lovable is used
 
-- The game was built in [Lovable](https://lovable.dev) and is hosted there: https://pixel-perfect-replay-40349.lovable.app
+- The game was built in [Lovable](https://lovable.dev) and is hosted there: https://occultic-noir.lovable.app
 - It is a TanStack Start app. Lovable runs its server routes (`src/routes/api/public/crane-talk.ts` and `inworld-tts.ts`) next to the static game. The build targets a Cloudflare-style worker through nitro, whose Cache API backs the shared voice cache.
 - `INWORLD_API_KEY` is stored as a Lovable secret and read only on the server.
 - The repository syncs both ways with Lovable through GitHub. Changes made in Lovable land on `main`, and commits pushed to `main` appear in Lovable's preview before publishing.

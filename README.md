@@ -16,6 +16,12 @@ New York, 1936. Detective Elias Crane was murdered in his own sealed study, and 
 
 ---
 
+## 🕵️ An interrogation game first
+
+The voice is how you play, and the game is detective work. Every suspect has a secret, and how much they tell you depends on how stressed they are and how far they trust you. Press them and the stress rises. Read them a detail from a piece of evidence you found in the flat and they slip, contradict their alibi, or give part of it up. There are no preset prompts to click through: you hold the microphone key and ask whatever you want, in your own words, until the alibi cracks.
+
+The same loop could train real investigators. A police academy could use it as a cross-examination simulator, where a recruit questions a witness who lies under pressure and has to back each challenge with evidence, then sees in the debug view exactly what the witness was told and why they answered the way they did.
+
 ## 🎬 See it
 
 <table>
@@ -55,7 +61,17 @@ flowchart LR
 | 👂 **Inworld STT** | Your words → text | `src/lib/craneTalkEndpoint.ts` |
 | 🧠 **Inworld Router** | Character replies (`openai/gpt-4o-mini`, falls back to `mistral-small`) | `src/game/craneBrain.ts` |
 | 🗣️ **Inworld TTS-2** | Four character voices + narrator | `src/lib/inworldEndpoint.ts` |
+| 🎨 **Inworld Voice Design** | Elias Crane's voice was created with Voice Design | `src/game/characters.ts` |
 | 💜 **Lovable** | Built, hosted, server routes, secrets | `src/routes/api/public/` |
+
+Measured live on 28 November 2026 (six spoken questions through the game's own server routes, medians):
+
+| Step | Time |
+|---|---|
+| 👂 Inworld STT | 1.3 s |
+| 🧠 LLM via Inworld Router (`gpt-4o-mini`) | 1.25 s |
+| 🗣️ Inworld TTS-2, first audio | 0.34 s (whole line 0.77 s) |
+| ♻️ Same question again, same game state | about 1 ms (reply cache) |
 
 <details>
 <summary><b>What the LLM is told each turn</b></summary>
@@ -138,14 +154,15 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - [x] Offline play with scripted fallback
 - [x] Judges' debug view
 - [ ] 🎭 Director agent that sets the mood (moody or comedic)
-- [ ] ♻️ Shared reply cache by intent, so repeat questions cost nothing
+- [x] ♻️ Reply cache: the same question in the same game state costs no LLM call (per server instance)
+- [ ] ♻️ Share that cache across instances through the edge cache
 
 ## 🙏 Credits
 
 | | |
 |---|---|
 | 👥 Team | [**Ghernie**](https://www.linkedin.com/in/ghernie/) and [**Jamie**](https://www.linkedin.com/in/huy-minh-tran/) |
-| 🗣️ Voices & AI | Inworld: STT, Router, TTS-2 |
+| 🗣️ Voices & AI | Inworld: STT, Router, TTS-2, and Voice Design for Elias Crane's voice |
 | 💜 Built with | Lovable |
 | 🎷 Music | “Night on the Docks – Sax”, Kevin MacLeod (incompetech.com), CC BY 4.0 |
 | 🌧️ Ambience | alxl and Musheran (OpenGameArt), CC0 |

@@ -18,9 +18,9 @@ describe('casebook wording', () => {
     expect(clueInfo.knife.mentions).toBeUndefined(); expect(clueInfo.feather.mentions).toBeUndefined(); expect(clueInfo.note.mentions).toBeUndefined();
     expect(suspects).toHaveLength(3);
   });
-  it('the casebook is organised by who, how and why, with placeholders for missing clues, and the HUD shows the evidence', () => {
+  it('the casebook is organised by who, how and why, with one placeholder only for an empty group and no n-of-m counts, and the HUD shows the evidence', () => {
     const game = readFileSync(join(process.cwd(), 'src/game/Game.tsx'), 'utf8');
-    expect(game).toMatch(/CASE_QUESTIONS\.map\(q=>/); expect(game).toMatch(/Not Found Yet/);
+    expect(game).toMatch(/CASE_QUESTIONS\.map\(q=>/); expect(game).toMatch(/Nothing Yet/); expect(game).not.toMatch(/Not Found Yet|of \{all\.length\}/);
     expect(game).toMatch(/className="hud-plate evidence-tracker"/); expect(game).toMatch(/id===newClue\?'new':''/);
   });
 });

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLAUDE_MODEL, handleCraneTalk, resetInworldSkip } from '@/lib/craneTalkEndpoint';
+import { CLAUDE_MODEL, clearReplyCache, handleCraneTalk, resetInworldSkip } from '@/lib/craneTalkEndpoint';
 
 const INWORLD = 'aW53b3JsZC10ZXN0LWtleQ==', CLAUDE = 'sk-ant-test-key-not-real';
 const talk = (text = 'who is Samuel?') => new Request('http://localhost/api/public/crane-talk', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Crane-Speech': '1' }, body: JSON.stringify({ text, character: 'elias' }) });
@@ -7,7 +7,7 @@ const claudeReply = (text: string) => new Response(JSON.stringify({ id: 'msg_1',
 
 describe('crane-talk asks Inworld first, then Claude, then the script', () => {
   // The endpoint runs on the server; the Anthropic SDK refuses to start where it sees a browser `window` (jsdom here).
-  beforeEach(() => { vi.stubGlobal('window', undefined); resetInworldSkip(); });
+  beforeEach(() => { vi.stubGlobal('window', undefined); resetInworldSkip(); clearReplyCache(); });
   afterEach(() => vi.unstubAllGlobals());
   it('uses Claude Haiku when Inworld is out of credit, skips Inworld after that, and never echoes a key', async () => {
     const seen: { url: string; body: Record<string, unknown> }[] = [];

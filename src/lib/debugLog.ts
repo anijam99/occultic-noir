@@ -76,13 +76,15 @@ const median = (xs: number[]) => { const s = xs.filter(n => Number.isFinite(n)).
 /** Median timings of live Inworld calls this session, for the Technical Demo's code cards (Copy timings in the debug panel). */
 export function timingSummary(s: DebugState = state) {
   const live = s.tts.filter(t => /^Inworld/.test(t.source));
+  // The game logs the route as 'Inworld Router'; older logs and tests use 'inworld-router'. Cached replies are excluded.
+  const router = s.turns.filter(t => /^inworld[- ]router$/i.test(t.brain?.route ?? ''));
   return {
     sttMs: median(s.turns.filter(t => t.stt?.source === 'Inworld STT').map(t => t.stt!.ms ?? NaN)),
-    llmMs: median(s.turns.filter(t => t.brain?.route === 'inworld-router').map(t => t.brain!.ms ?? NaN)),
+    llmMs: median(router.map(t => t.brain!.ms ?? NaN)),
     ttsMs: median(live.map(t => t.ms)),
     cachedVoiceMs: median(s.tts.filter(t => /cache|repo|memory|IndexedDB/i.test(t.source)).map(t => t.ms)),
     roundTripMs: median(s.counters.roundTrips),
-    samples: { stt: s.turns.filter(t => t.stt?.source === 'Inworld STT').length, llm: s.turns.filter(t => t.brain?.route === 'inworld-router').length, tts: live.length },
+    samples: { stt: s.turns.filter(t => t.stt?.source === 'Inworld STT').length, llm: router.length, tts: live.length },
   };
 }
 export function resetDebugLog() { state = { turns: [], tts: [], counters: { stt: 0, llm: 0, tts: 0, cacheHits: 0, cacheMisses: 0, roundTrips: [] }, inworld: 'unknown', inworldDetail: '' }; emit(); }

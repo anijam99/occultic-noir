@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { DECISIVE, SHOWDOWN, heardClue, nameKiller, presentProof } from './showdown';
-import { freshState, heardSuspect, type GameState } from './story';
+import { freshState, heardSuspect, inspect, recite, SPELL, type GameState } from './story';
 import { scriptedVoiceLines } from './voiceLines';
 import { CHARACTERS } from './characters';
 
 const ready: GameState = { ...freshState(), studyOpen: true, clues: ['knife', 'cups', 'card'] };
 
 describe('finale showdown', () => {
+  it('the demo path: open the study, look at the body, name Samuel, prove it with the knife', () => {
+    let s = recite(freshState(), SPELL).state; s = inspect(s, 'body').state;
+    expect(s.clues).toEqual(['knife']);
+    expect(nameKiller(s, 'samuel').outcome).toBe('prove');
+    expect(presentProof(s, 'knife', 0).state.ending).toBe('released');
+  });
   it('the right name gets "Prove it"; a wrong name is a wrong verdict; nothing before the knife is found', () => {
     expect(nameKiller(ready, 'samuel').outcome).toBe('prove');
     const wrong = nameKiller(ready, 'lucien'); expect(wrong.outcome).toBe('deny'); expect(wrong.state.ending).toBe('bound');

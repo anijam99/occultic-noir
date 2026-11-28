@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RateLimiter, buildMessages, characterBrief, confessionAllowed, confirmationAllowed, guardReply } from './craneBrain';
+import { RateLimiter, buildMessages, characterBrief, confessionAllowed, confirmationAllowed, guardReply, interrogationState } from './craneBrain';
 import { CHARACTERS, CALLERS } from './characters';
 import { SPELL, freshState, isNew, markDiscussed } from './story';
 import type { TalkContext } from './craneBrain';
@@ -77,5 +77,19 @@ describe('object memory', () => {
     expect(splitReply('REPLY: Watch it. That chair loved me.\nNOTE: The player mocked the chair; you defended it.')).toEqual({ reply: 'Watch it. That chair loved me.', note: 'The player mocked the chair; you defended it.' });
     expect(splitReply('Just talking.')).toEqual({ reply: 'Just talking.', note: '' });
     expect(memoryNote('', 'Not gonna throw out this old thing?')).toBe('The player said: “Not gonna throw out this old thing?”.');
+  });
+});
+
+describe('interrogation', () => {
+  it('stress rises when pressed or shouted at, trust falls; named evidence is a slip-up cue', () => {
+    const calm = interrogationState({ question: 'Where were you on Friday, please?', history: [], clues: [] });
+    const pressed = interrogationState({ question: 'Liar. Explain this knife.', tone: 'loud', clues: ['knife'], history: [{ role: 'user', content: 'Where were you? Admit it.' }, { role: 'assistant', content: 'At the vigil.' }] });
+    expect(pressed.stress).toBeGreaterThan(calm.stress); expect(pressed.trust).toBeLessThan(calm.trust);
+    expect(pressed.confronted).toBe('knife'); expect(calm.confronted).toBeUndefined();
+    const sam = buildMessages(ctx({ character: 'samuel', question: 'What about this knife?', clues: ['knife'] })).at(-1)!.content;
+    expect(sam).toMatch(/INTERROGATION: your stress is \d\/5/); expect(sam).toMatch(/points at you: The knife/);
+    const lark = buildMessages(ctx({ character: 'lucien', question: 'What about this knife?', clues: ['knife'] })).at(-1)!.content;
+    expect(lark).toMatch(/does not point at you/);
+    expect(buildMessages(ctx()).at(-1)!.content).not.toMatch(/INTERROGATION/);
   });
 });

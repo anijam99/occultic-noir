@@ -6,6 +6,7 @@
 import { CHARACTERS, type CharacterId } from './characters';
 import { clues, objects, spellMatches, type ClueId, type SuspectId } from './story';
 import { scriptedReply } from './scriptedReplies';
+import { heardClue } from './showdown';
 
 export const MAX_QUESTION_CHARS = 300;
 export const MAX_AUDIO_SECONDS = 20;
@@ -77,6 +78,32 @@ export function memoryNote(note: string, question: string): string {
   return `The player said: “${question.slice(0, 90)}”.`;
 }
 
+const PRESSING = /\b(liar|lying|lie|you did it|killed|murder(ed|er)?|admit|confess|the truth|where were you|prove|explain)\b/i;
+const POLITE = /\b(please|thank(s| you)|sorry|i understand|i believe you|take your time)\b/i;
+/** A suspect's stress and trust (0-5), from how the caller has treated them this call. Pure, so tests and the debug
+ * view can show the same numbers the model gets. */
+export function interrogationState(ctx: Pick<TalkContext, 'question' | 'history' | 'tone' | 'clues'>): { stress: number; trust: number; confronted?: ClueId } {
+  const said = [...ctx.history.filter(t => t.role === 'user').map(t => t.content), ctx.question];
+  const pressed = said.filter(t => PRESSING.test(t)).length, polite = said.filter(t => POLITE.test(t)).length;
+  const confronted = heardClue(ctx.question, ctx.clues).clue;
+  const clamp = (n: number) => Math.max(0, Math.min(5, n));
+  return { stress: clamp(1 + pressed + (confronted ? 2 : 0) + (ctx.tone === 'loud' ? 1 : 0)), trust: clamp(2 + polite - pressed - (ctx.tone === 'loud' ? 2 : 0)), ...(confronted ? { confronted } : {}) };
+}
+/** The interrogation rules a suspect gets each turn: lie to protect the secret, crack under stress and evidence. */
+export function interrogationLines(ctx: Pick<TalkContext, 'character' | 'question' | 'history' | 'tone' | 'clues'>): string[] {
+  const { stress, trust, confronted } = interrogationState(ctx);
+  const touches = confronted && (clues[confronted].who?.includes(ctx.character as SuspectId) || clues[confronted].why?.includes(ctx.character as SuspectId));
+  return [
+    `INTERROGATION: your stress is ${stress}/5 and your trust in the caller is ${trust}/5.`,
+    'You protect your secrets and lie when it suits you. The calmer you are and the more you trust the caller, the smoother the lie. At stress 3 or more your story wobbles: hesitate, contradict a small detail of your alibi. With low trust you get guarded and short; with high trust you volunteer a little more.',
+    confronted
+      ? touches
+        ? `The caller is confronting you with evidence that points at you: ${clues[confronted].title} (${clues[confronted].detail}). Slip up: react to that exact detail, let one true fact out, then try to take it back. Go no further than your rules allow.`
+        : `The caller mentions ${clues[confronted].title}. It does not point at you: say so, in character.`
+      : 'The caller has not put any specific evidence to you this time.',
+  ];
+}
+
 /** The system prompt for one character, built from their sheet. */
 export function characterBrief(id: CharacterId): string {
   const c = CHARACTERS[id];
@@ -110,6 +137,7 @@ export function buildMessages(ctx: TalkContext): { role: 'system' | 'user' | 'as
       `What the caller has found in the apartment, if they mention it: ${found}.`,
     );
     if (ctx.character === 'samuel') situation.push(confessionAllowed(ctx.clues) ? 'CONFESSION_ALLOWED: the caller has the knife and the note or the contract.' : 'CONFESSION_NOT_ALLOWED.');
+    situation.push(...interrogationLines(ctx));
   }
   if (ctx.tone === 'loud') situation.push('The player is SHOUTING at you. React to being shouted at, in character.');
   if (ctx.tone === 'whisper') situation.push('The player is whispering. React to the hush, in character.');

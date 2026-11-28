@@ -9,7 +9,7 @@ import { stageOf } from '@/game/scriptedReplies';
 import { countInworld, noteInworldStatus, startTurn, updateTurn, type ContextInfo } from '@/lib/debugLog';
 
 /** Safe metadata the crane-talk route returns for the debug panel. */
-type ServerMeta = { sttSource?: string; sttMs?: number; llmRoute?: 'claude' | 'inworld-router' | 'scripted'; model?: string; intent?: string; llmMs?: number; llmError?: string; promptChars?: number; promptHash?: string };
+type ServerMeta = { sttSource?: string; sttMs?: number; llmRoute?: 'claude' | 'inworld-router' | 'scripted'; cached?: boolean; model?: string; intent?: string; llmMs?: number; llmError?: string; promptChars?: number; promptHash?: string };
 /** What the brain was told on this turn, for the debug panel. */
 function debugContext(character: CharacterId, focusId: string | null, snap: TalkSnapshot, said: string): ContextInfo {
   const found = snap.clues as ClueId[];
@@ -105,7 +105,7 @@ export function useCraneVoice(getSnapshot: () => TalkSnapshot, onResult: (r: Tal
         body: JSON.stringify(bodyFor(p)) });
       const data = await res.json().catch(() => ({ error: `Server error ${res.status}.` })) as { transcript?: string; reply?: string; note?: string; error?: string; empty?: boolean; model?: string; stt?: { status: number; seconds?: number; rate?: number; message?: string }; meta?: ServerMeta };
       if (p.audio) { countInworld('stt'); noteInworldStatus(data.stt?.status ?? res.status, 'speech-to-text'); }
-      if (data.meta?.llmRoute && data.meta.llmRoute !== 'claude') { countInworld('llm'); const m = /(\d{3})/.exec(data.meta.llmError ?? ''); noteInworldStatus(data.meta.llmRoute === 'inworld-router' ? 200 : m ? Number(m[1]) : 'network', 'LLM'); }
+      if (data.meta?.llmRoute && data.meta.llmRoute !== 'claude' && !data.meta.cached) { countInworld('llm'); const m = /(\d{3})/.exec(data.meta.llmError ?? ''); noteInworldStatus(data.meta.llmRoute === 'inworld-router' ? 200 : m ? Number(m[1]) : 'network', 'LLM'); }
       return { res, data };
     };
     try {
@@ -139,6 +139,7 @@ export function useCraneVoice(getSnapshot: () => TalkSnapshot, onResult: (r: Tal
         roundTripMs: ms, response: data, context: debugContext(character, focusId, snap, transcript),
         stt: { ...(tone ? { tone } : {}), source: payload.audio ? (viaWhisper ? 'Whisper in the browser, free (Inworld STT failed)' : retried ? 'browser speech (Inworld STT failed)' : meta?.sttSource === 'text' ? 'browser speech' : 'Inworld STT') : browserText ? 'browser speech' : 'typed', ...(meta?.sttMs !== undefined && !retried ? { ms: meta.sttMs } : browserMs.current ? { ms: browserMs.current } : {}), ...(data.stt?.status !== undefined ? { status: data.stt.status } : {}), transcript },
         ...(purpose === 'talk' ? { brain: clientIntent ? { route: 'scripted fallback (in the browser)', intent: clientIntent, reply, ...(meta?.llmError ? { error: meta.llmError } : {}) }
+          : meta?.cached ? { route: 'reply cache (same question, same state)', ...(meta.model ? { model: meta.model } : {}), ...(meta.llmMs !== undefined ? { ms: meta.llmMs } : {}), reply }
           : meta?.llmRoute === 'claude' ? { route: 'Claude', ...(meta.model ? { model: meta.model } : {}), ...(meta.llmMs !== undefined ? { ms: meta.llmMs } : {}), reply }
           : meta?.llmRoute === 'inworld-router' ? { route: 'Inworld Router', ...(meta.model ? { model: meta.model } : {}), ...(meta.llmMs !== undefined ? { ms: meta.llmMs } : {}), reply }
           : { route: 'scripted fallback (server)', ...(meta?.intent ? { intent: meta.intent } : {}), ...(meta?.llmError ? { error: meta.llmError } : {}), reply } } : { brain: { route: `transcribe only (${purpose})`, reply: '' } }),

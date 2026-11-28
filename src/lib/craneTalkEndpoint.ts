@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
-import { buildMessages, confirmationAllowed, fallbackLine, scriptedAnswerDetail, guardReply, splitReply, memoryNote, MAX_AUDIO_SECONDS, MAX_QUESTION_CHARS, RateLimiter, type TalkContext } from '@/game/craneBrain';
+import { buildMessages, interrogationState, confirmationAllowed, fallbackLine, scriptedAnswerDetail, guardReply, splitReply, memoryNote, MAX_AUDIO_SECONDS, MAX_QUESTION_CHARS, RateLimiter, type TalkContext } from '@/game/craneBrain';
 import { clues, objects, type ClueId, type SuspectId } from '@/game/story';
 import { CHARACTERS } from '@/game/characters';
 
@@ -177,15 +177,37 @@ export async function handleCraneTalk(req: Request, apiKey: string | undefined, 
   try {
     const t = Date.now();
     const messages = buildMessages(ctx);
-    const { text, model, route } = await complete(apiKey, messages, req.signal, claudeKey);
+    const key = replyCacheKey(ctx);
+    const cached = REPLY_CACHE.get(key);
+    const { text, model, route } = cached ?? await complete(apiKey, messages, req.signal, claudeKey);
+    if (!cached) rememberReply(key, { text, model, route });
     const parts = splitReply(text);
-    return json(200, { transcript: question, reply: guardReply(parts.reply, ctx), note: focusId && ctx.character === 'elias' ? memoryNote(parts.note, question) : undefined, model, stt, meta: { sttSource, sttMs, llmRoute: route, model, llmMs: Date.now() - t, promptChars: messages.reduce((n, m) => n + m.content.length, 0), promptHash: shortHash(messages[0]?.content ?? '') }, confirmed: confirmationAllowed(question, ctx.clues), timings: { sttMs, llmMs: Date.now() - t, totalMs: Date.now() - started } });
+    return json(200, { transcript: question, reply: guardReply(parts.reply, ctx), note: focusId && ctx.character === 'elias' ? memoryNote(parts.note, question) : undefined, model, stt, meta: { sttSource, sttMs, llmRoute: route, ...(cached ? { cached: true } : {}), model, llmMs: Date.now() - t, promptChars: messages.reduce((n, m) => n + m.content.length, 0), promptHash: shortHash(messages[0]?.content ?? '') }, confirmed: confirmationAllowed(question, ctx.clues), timings: { sttMs, llmMs: Date.now() - t, totalMs: Date.now() - started } });
   } catch (e) {
     // No LLM (out of credits, offline): answer from the script instead of an error.
     const lastUser = [...body.history].reverse().find(t => t.role === 'user')?.content;
     const { reply, intent } = scriptedAnswerDetail(body.character, question, { focusId, studyOpen: body.studyOpen, spellKnown: body.spellKnown, clues: ctx.clues, inspected: body.inspected, calls: ctx.calls, turn: body.history.length / 2, ...(lastUser ? { previous: lastUser } : {}) });
     return json(200, { transcript: question, reply, scripted: true, stt, meta: { sttSource, sttMs, llmRoute: 'scripted', intent, llmError: String((e as Error)?.message ?? 'llm failed').slice(0, 40) }, timings: { sttMs, totalMs: Date.now() - started } });
   }
+}
+
+/** Replies to the same question in the same game state, so a repeated question costs no LLM call.
+ * shortcut: in memory per server instance and lost on restart; move to the edge cache if instances multiply. */
+const REPLY_CACHE = new Map<string, { text: string; model: string; route: string }>();
+const REPLY_CACHE_MAX = 500;
+/** Who is asked, the question (case and punctuation ignored), what they look at, the clues held, the tone, and the
+ * suspect's stress and trust: anything that changes the answer. History is left out so repeats across a call still hit. */
+export function replyCacheKey(ctx: TalkContext): string {
+  const q = ctx.question.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // Elias's memory of the object changes his answer; a suspect's stress and trust change theirs.
+  const mood = ctx.character === 'elias' ? (ctx.focusId && ctx.notes?.[ctx.focusId]) || '' : JSON.stringify(interrogationState(ctx));
+  return [ctx.character, q, ctx.focusId ?? '', [...ctx.clues].sort().join(','), ctx.tone ?? '', mood].join('|');
+}
+/** For tests. */
+export const clearReplyCache = () => REPLY_CACHE.clear();
+function rememberReply(key: string, value: { text: string; model: string; route: string }) {
+  if (REPLY_CACHE.size >= REPLY_CACHE_MAX) REPLY_CACHE.delete(REPLY_CACHE.keys().next().value!);
+  REPLY_CACHE.set(key, value);
 }
 
 /** Short, non-reversible fingerprint of the system prompt, so the debug panel can tell prompts apart without showing them. */

@@ -167,7 +167,7 @@ export function rejection(suspect:string,evidence:ClueId[],motive:MotiveId|''=''
 }
 /** The verdict: one chance. Right person, the right motive, and two pieces of proof (who and why). */
 export function accuse(state:GameState,suspect:string,evidence:ClueId[],motive:MotiveId|''=''):GameState{if(!canAccuse(state)||!motive||evidence.length!==2||new Set(evidence).size!==2||evidence.some(c=>!state.clues.includes(c)))return state;if(suspect===puzzles.killer&&motive==='soul'&&proves(suspect,evidence))return{...state,ending:'released'};const wrongAnswers=state.wrongAnswers+1;return{...state,wrongAnswers,ending:wrongAnswers>=puzzles.maximumWrong?'bound':null};}
-export function caseProgress(state:Pick<GameState,'clues'|'studyOpen'|'ending'|'calls'>){const parts=[`${state.clues.length} of ${Object.keys(clues).length} pieces of evidence found`];parts.push(state.studyOpen?'study open':'study sealed');parts.push(`${state.calls.length} of 3 people called`);if(state.ending)parts.push('case closed');return parts.join(' · ');}
+export function caseProgress(state:Pick<GameState,'clues'|'studyOpen'|'ending'|'calls'>){const parts=[`${state.clues.length} ${state.clues.length===1?'piece':'pieces'} of evidence found`];parts.push(state.studyOpen?'study open':'study sealed');parts.push(`${state.calls.length} of 3 people called`);if(state.ending)parts.push('case closed');return parts.join(' · ');}
 
 export function objective(state:GameState){
  if(state.ending)return'The afterlife court has its answer';
@@ -176,9 +176,8 @@ export function objective(state:GameState){
  if(!state.studyOpen&&!state.spellKnown)return'Find a way through the spell sealing the study. Search the bookshelf, or call someone who knows magic';
  if(!state.studyOpen)return'Stand at the sealed study door and recite the counter-verse: hold V and say it';
  if(!state.clues.includes('knife'))return'Go into the study and examine Elias’s body';
- const who=state.clues.some(c=>clues[c].who?.includes('samuel')),why=state.clues.some(c=>clues[c].why?.includes('samuel'));
- if(!who||!why)return'Search the study and the apartment. Find who did it and why. The phone still works';
- return'When you’re sure, open the casebook and give your verdict to their face: the name, then your best proof. You get one chance';
+ // One piece of evidence is enough to name the killer; more clues and phone calls are optional.
+ return'Open the casebook (Tab) and name the killer to their face, then name your proof. Not sure yet? Search the study or phone a suspect';
 }
 export function hint(state:GameState){
  if(!state.studyOpen&&!state.spellKnown)return'I kept a green book of spells on the living room shelf. Or ring Odessa; she loves explaining things to people.';

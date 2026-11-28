@@ -76,8 +76,9 @@ describe('the murder of Elias Crane', () => {
     const looked = inspect(freshState(), 'letters').state; expect(objective(looked)).toMatch(/spell sealing the study/);
     expect(objective(inspect(looked, 'lore').state)).toMatch(/recite the counter-verse/);
     expect(objective(open())).toMatch(/examine Elias’s body/);
-    expect(objective(inspect(open(), 'body').state)).toMatch(/who did it and why/);
-    expect(objective(solve())).toMatch(/verdict/);
+    // One piece of evidence (the knife on the body) is enough to name the killer.
+    expect(objective(inspect(open(), 'body').state)).toMatch(/name the killer/);
+    expect(canAccuse(inspect(open(), 'body').state)).toBe(true);
   });
   it('restores a save and rejects corruption and old-version saves', () => {
     const s = { ...solve(), calls: ['odessa'] as GameState['calls'], studyEntered: true, playSeconds: 99 };

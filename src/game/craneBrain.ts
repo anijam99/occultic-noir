@@ -85,9 +85,20 @@ const POLITE = /\b(please|thank(s| you)|sorry|i understand|i believe you|take yo
 export function interrogationState(ctx: Pick<TalkContext, 'question' | 'history' | 'tone' | 'clues'>): { stress: number; trust: number; confronted?: ClueId } {
   const said = [...ctx.history.filter(t => t.role === 'user').map(t => t.content), ctx.question];
   const pressed = said.filter(t => PRESSING.test(t)).length, polite = said.filter(t => POLITE.test(t)).length;
-  const confronted = heardClue(ctx.question, ctx.clues).clue;
+  // Demo rules: naming evidence counts as confronting them even if the player has not found it yet.
+  const named = heardClue(ctx.question, ctx.clues), confronted = named.clue ?? named.missing;
   const clamp = (n: number) => Math.max(0, Math.min(5, n));
   return { stress: clamp(1 + pressed + (confronted ? 2 : 0) + (ctx.tone === 'loud' ? 1 : 0)), trust: clamp(2 + polite - pressed - (ctx.tone === 'loud' ? 2 : 0)), ...(confronted ? { confronted } : {}) };
+}
+/** A one-word read of the suspect for the call meter and the speech director. */
+export function moodLabel(stress: number, trust: number): 'composed' | 'guarded' | 'uneasy' | 'rattled' | 'cornered' {
+  return stress >= 5 ? 'cornered' : stress >= 3 ? 'rattled' : stress >= 2 ? 'uneasy' : trust <= 1 ? 'guarded' : 'composed';
+}
+/** What the call meter shows: stress, trust, the mood word and any evidence just put to the suspect. */
+export function callMood(ctx: Pick<TalkContext, 'character' | 'question' | 'history' | 'tone' | 'clues'>) {
+  if (ctx.character === 'elias') return undefined;
+  const s = interrogationState(ctx);
+  return { ...s, mood: moodLabel(s.stress, s.trust), ...(s.confronted ? { confrontedTitle: clues[s.confronted].title } : {}) };
 }
 /** The interrogation rules a suspect gets each turn: lie to protect the secret, crack under stress and evidence. */
 export function interrogationLines(ctx: Pick<TalkContext, 'character' | 'question' | 'history' | 'tone' | 'clues'>): string[] {

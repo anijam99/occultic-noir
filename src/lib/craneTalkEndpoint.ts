@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
-import { buildMessages, interrogationState, confirmationAllowed, fallbackLine, scriptedAnswerDetail, guardReply, splitReply, memoryNote, MAX_AUDIO_SECONDS, MAX_QUESTION_CHARS, RateLimiter, type TalkContext } from '@/game/craneBrain';
+import { buildMessages, callMood, interrogationState, confirmationAllowed, fallbackLine, scriptedAnswerDetail, guardReply, splitReply, memoryNote, MAX_AUDIO_SECONDS, MAX_QUESTION_CHARS, RateLimiter, type TalkContext } from '@/game/craneBrain';
 import { clues, objects, type ClueId, type SuspectId } from '@/game/story';
 import { CHARACTERS } from '@/game/characters';
 
@@ -182,12 +182,12 @@ export async function handleCraneTalk(req: Request, apiKey: string | undefined, 
     const { text, model, route } = cached ?? await complete(apiKey, messages, req.signal, claudeKey);
     if (!cached) rememberReply(key, { text, model, route });
     const parts = splitReply(text);
-    return json(200, { transcript: question, reply: guardReply(parts.reply, ctx), note: focusId && ctx.character === 'elias' ? memoryNote(parts.note, question) : undefined, model, stt, meta: { sttSource, sttMs, llmRoute: route, ...(cached ? { cached: true } : {}), model, llmMs: Date.now() - t, promptChars: messages.reduce((n, m) => n + m.content.length, 0), promptHash: shortHash(messages[0]?.content ?? '') }, confirmed: confirmationAllowed(question, ctx.clues), timings: { sttMs, llmMs: Date.now() - t, totalMs: Date.now() - started } });
+    return json(200, { transcript: question, mood: callMood(ctx), reply: guardReply(parts.reply, ctx), note: focusId && ctx.character === 'elias' ? memoryNote(parts.note, question) : undefined, model, stt, meta: { sttSource, sttMs, llmRoute: route, ...(cached ? { cached: true } : {}), model, llmMs: Date.now() - t, promptChars: messages.reduce((n, m) => n + m.content.length, 0), promptHash: shortHash(messages[0]?.content ?? '') }, confirmed: confirmationAllowed(question, ctx.clues), timings: { sttMs, llmMs: Date.now() - t, totalMs: Date.now() - started } });
   } catch (e) {
     // No LLM (out of credits, offline): answer from the script instead of an error.
     const lastUser = [...body.history].reverse().find(t => t.role === 'user')?.content;
     const { reply, intent } = scriptedAnswerDetail(body.character, question, { focusId, studyOpen: body.studyOpen, spellKnown: body.spellKnown, clues: ctx.clues, inspected: body.inspected, calls: ctx.calls, turn: body.history.length / 2, ...(lastUser ? { previous: lastUser } : {}) });
-    return json(200, { transcript: question, reply, scripted: true, stt, meta: { sttSource, sttMs, llmRoute: 'scripted', intent, llmError: String((e as Error)?.message ?? 'llm failed').slice(0, 40) }, timings: { sttMs, totalMs: Date.now() - started } });
+    return json(200, { transcript: question, mood: callMood(ctx), reply, scripted: true, stt, meta: { sttSource, sttMs, llmRoute: 'scripted', intent, llmError: String((e as Error)?.message ?? 'llm failed').slice(0, 40) }, timings: { sttMs, totalMs: Date.now() - started } });
   }
 }
 

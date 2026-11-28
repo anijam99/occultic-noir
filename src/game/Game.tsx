@@ -22,7 +22,16 @@ import { setVoiceVolume } from '@/lib/inworldTts';
 import { setPhoneLine } from '@/lib/audioEngine';
 import lovableLogo from '@/assets/logos/lovable.svg';
 import inworldLogo from '@/assets/logos/inworld.svg';
-import { useCraneVoice, type TalkResult } from '@/hooks/useCraneVoice';
+import { useCraneVoice, type CallMood, type TalkPipeline, type TalkResult } from '@/hooks/useCraneVoice';
+/** The interrogation meter on a phone call: the suspect's stress and trust (0-5) from the server, the mood word, any
+ * evidence just put to them, and which Inworld pieces answered the last turn. Empty until the first question. */
+function CallMeter({who,data}:{who:CharacterId;data:{mood?:CallMood;pipeline?:TalkPipeline}|null}){
+ const m=data?.mood,p=data?.pipeline,sec=(ms?:number)=>ms===undefined?'':` ${(ms/1000).toFixed(1)} s`;
+ const bar=(label:string,v:number,cls:string)=><div className={`meter-row ${cls}`}><span>{label}</span><div className="meter-track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={5} aria-valuenow={v}>{[1,2,3,4,5].map(i=><i key={i} className={i<=v?'on':''}/>)}</div><b>{v}/5</b></div>;
+ return <div className="call-meter" aria-live="polite"><div className="meter-head"><span className="eyebrow">INTERROGATION</span>{m&&<span className={`mood-chip mood-${m.mood}`}>{m.mood}</span>}</div>
+  {m?<>{bar('Stress',m.stress,'stress')}{bar('Trust',m.trust,'trust')}{m.confrontedTitle&&<p className="meter-note">Confronted with: {m.confrontedTitle}</p>}</>:<p className="meter-note">Ask a question. Press them, or put evidence to them, and watch the stress rise.</p>}
+  <p className="meter-pipe">{p?<>{p.stt}{sec(p.sttMs)} → {p.llm}{sec(p.llmMs)} → Inworld TTS-2 · {CHARACTERS[who].voiceId}</>:<>Inworld STT → Inworld Router → Inworld TTS-2 · {CHARACTERS[who].voiceId}</>}</p></div>;
+}
 import { CHARACTERS, CALLERS, voiceFor, type CharacterId } from './characters';
 import { NARRATOR_VOICE, PITCH_CARDS, PITCH_CUES, PITCH_DURATION, PITCH_LINES, PITCH_PANELS, PITCH_PHONE, pitchCallout, pitchCaller, pitchCard, pitchLine, pitchPanel, type PitchSpeaker, TECH_REEL, reelVoice, speakerName, showing, type Reel } from './pitch';
 import { TRAILER_REEL } from './trailerReel';
@@ -63,6 +72,7 @@ export default function Game() {
  /** Whether the mouse is captured for looking; when it isn't during play, a "Click to look around" prompt shows. */
  const [locked,setLocked]=useState(false);
  /** The clue found last, highlighted on the HUD tracker for a few seconds. */
+ const [meter,setMeter]=useState<{who:string;mood?:CallMood;pipeline?:TalkPipeline}|null>(null);
  const [newClue,setNewClue]=useState<ClueId|null>(null);const clueCount=useRef(0);
  /** Judges' debug panel: backtick toggles it, ?debug=1 opens it. */
  const [debugOpen,setDebugOpen]=useState(()=>typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('debug')==='1');
@@ -92,7 +102,7 @@ export default function Game() {
  useEffect(()=>{if(mode==='title'){prevObjective.current=currentObjective;return;}if(prevObjective.current!==currentObjective){prevObjective.current=currentObjective;lastClue.current=Date.now();setObjToast(currentObjective);}},[currentObjective,mode]);
  useEffect(()=>{if(!objToast)return;const t=setTimeout(()=>setObjToast(''),4500);return()=>clearTimeout(t);},[objToast]);
  useEffect(()=>setActionIndex(0),[target]);
- voiceResult.current=(r)=>{lastLatency.current=r.ms;if(r.purpose==='accuse'){onAccuseHeard(r.transcript,r.error);return;}if(r.purpose==='dial'){onDialHeard(r.transcript,r.error);return;}if(r.purpose==='spell'){if(r.tone==='loud'&&spellMatches(r.transcript)){setSubtitle(x=>({text:TONE_LINES.spellLoud,n:(x?.n??0)+1}));return;}onSpellHeard(r.transcript,r.error);return;}if(r.transcript)setLastYou(r.transcript);if(r.character!=='elias'){if(modeRef.current==='call'&&r.character==='odessa'&&r.tone==='loud'){setCallLine(x=>({who:'odessa',text:TONE_LINES.odessaHangUp,rest:[],n:(x?.n??0)+1}));setTimeout(()=>{if(modeRef.current==='call')hangUp();},5200);return;}if(modeRef.current==='call'){/* Samuel's confession arrives as two lines: show and speak them one after the other */const [first,...rest]=r.reply.split('\n');if(!r.error&&r.transcript&&suspects.some(x=>x.id===r.character))setGame(g=>recordTestimony(g,r.character as SuspectId,r.reply.replace(/\n/g,' ')));setCallLine(x=>({who:r.character,text:first??'',rest,n:(x?.n??0)+1}));}return;}if(modeRef.current==='miccheck'){setCheck({you:r.transcript,reply:r.reply});if(!muted)speakCrane(r.reply);return;}
+ voiceResult.current=(r)=>{lastLatency.current=r.ms;if(r.purpose==='accuse'){onAccuseHeard(r.transcript,r.error);return;}if(r.purpose==='dial'){onDialHeard(r.transcript,r.error);return;}if(r.purpose==='spell'){if(r.tone==='loud'&&spellMatches(r.transcript)){setSubtitle(x=>({text:TONE_LINES.spellLoud,n:(x?.n??0)+1}));return;}onSpellHeard(r.transcript,r.error);return;}if(r.transcript)setLastYou(r.transcript);if(r.character!=='elias'){if(modeRef.current==='call'&&r.character==='odessa'&&r.tone==='loud'){setCallLine(x=>({who:'odessa',text:TONE_LINES.odessaHangUp,rest:[],n:(x?.n??0)+1}));setTimeout(()=>{if(modeRef.current==='call')hangUp();},5200);return;}if(modeRef.current==='call'){setMeter({who:r.character,...(r.mood?{mood:r.mood}:{}),...(r.pipeline?{pipeline:r.pipeline}:{})});/* Samuel's confession arrives as two lines: show and speak them one after the other */const [first,...rest]=r.reply.split('\n');if(!r.error&&r.transcript&&suspects.some(x=>x.id===r.character))setGame(g=>recordTestimony(g,r.character as SuspectId,r.reply.replace(/\n/g,' ')));setCallLine(x=>({who:r.character,text:first??'',rest,n:(x?.n??0)+1}));}return;}if(modeRef.current==='miccheck'){setCheck({you:r.transcript,reply:r.reply});if(!muted)speakCrane(r.reply);return;}
    // The counter-verse said to Elias still counts: near the study door it opens the seal.
    if(modeRef.current==='explore'&&!gameRef.current.studyOpen&&spellMatches(r.transcript)){if(atStudyDoor()){onSpellHeard(r.transcript);return;}setSubtitle(x=>({text:'Right words, wrong spot. Say them at the study door, genius.',n:(x?.n??0)+1}));return;}if(r.focusId&&!r.empty)setGame(g=>r.note?rememberObject(g,r.focusId,r.note):markDiscussed(g,r.focusId));if(modeRef.current==='explore')setSubtitle(x=>({text:r.reply,n:(x?.n??0)+1}));};
  const voiceDisplay:VoiceDisplay=voice.state==='listening'?'listening':voice.state==='thinking'?'thinking':craneSpeaking?'speaking':voice.state==='blocked'?'blocked':voice.state==='iframe'?'iframe':voice.state==='nodevice'||voice.state==='unsupported'?'nodevice':voice.state==='off'?'off':'ready';
@@ -333,6 +343,7 @@ export default function Game() {
    <div className="bottom-stack">
   {mode==='call'&&lastYou&&<PlayerLine text={lastYou}/>}
   {mode==='call'&&caller&&<section className="call-panel" aria-live="polite"><header><span className="call-dot" aria-hidden="true"/><div><span className="eyebrow">{ringing?'RINGING…':'ON THE LINE'} · {CHARACTERS[caller].phone}</span><h2>{CHARACTERS[caller].name} <small className="call-role">· {(suspects.find(x=>x.id===caller)?.role.split(' · ')[0]??'').toLowerCase()}</small></h2></div><Button variant="ghost" className="call-hangup" onClick={hangUp}><PhoneOff/>Hang Up<KeyCap k="Esc"/></Button></header>
+   {!ringing&&<CallMeter who={caller} data={meter?.who===caller?meter:null}/>}
    {callLine&&<p className="call-line"><span className="speaker-tag call-tag">{CHARACTERS[callLine.who].tag}</span>{callLine.text}</p>}
    <button type="button" disabled={ringing} className={`menu-row hold-button ${voice.state==='listening'?'held':''}`} aria-pressed={voice.state==='listening'} {...holdHandlers(()=>talkStart(null),voice.endListening)}><KeyCap k="V"/><Mic size={18}/>{ringing?'Ringing…':voice.state==='listening'?'Listening… let go when you’re done':voice.state==='thinking'?`${CHARACTERS[caller].name.split(' ').at(-1)} is answering…`:'Hold to Talk'}</button>
    {TYPING&&!ringing&&<TypeBar autoFocus={typeOnly} busy={voice.state==='thinking'} label={`Or type to ${CHARACTERS[caller].name}`} placeholder="Type what you want to say" onSend={t=>{stopCrane();return voice.sendText(t,null,'talk',caller);}}/>}

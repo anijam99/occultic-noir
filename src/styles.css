@@ -910,3 +910,17 @@ h1 span { display: block; font-size: 58px; } h1 strong { display: block; font-we
 /* Always-visible accusation button on the HUD: solid gold so it reads on a projector. */
 .hud .hud-accuse { background: oklch(.78 .11 85); color: oklch(.12 .01 170); border: 1px solid oklch(.86 .1 85); min-height: 44px; padding: 0 18px; font-family: var(--font-label); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; box-shadow: 0 0 18px oklch(.78 .11 85 / .45); }
 .hud .hud-accuse:hover { filter: brightness(1.12); }
+
+/* Interrogation meter on phone calls: stress (red) and trust (gold) as five lamps, the mood word, the Inworld pipeline. */
+.call-meter { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--plate-edge); background: oklch(.05 .006 170 / .6); }
+.call-meter .meter-head { display: flex; align-items: center; justify-content: space-between; }
+.call-meter .meter-row { display: grid; grid-template-columns: 64px 1fr 36px; align-items: center; gap: 10px; font-family: var(--font-label); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .06em; color: var(--parchment); }
+.call-meter .meter-row b { text-align: right; font-weight: 600; }
+.call-meter .meter-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.call-meter .meter-track i { height: 10px; background: oklch(.25 .01 170); transition: background .4s, box-shadow .4s; }
+.call-meter .stress .meter-track i.on { background: oklch(.62 .19 28); box-shadow: 0 0 8px oklch(.62 .19 28 / .6); }
+.call-meter .trust .meter-track i.on { background: oklch(.78 .11 85); box-shadow: 0 0 8px oklch(.78 .11 85 / .5); }
+.call-meter .mood-chip { font-family: var(--font-label); font-size: var(--fs-label); text-transform: uppercase; letter-spacing: .08em; padding: 2px 10px; border: 1px solid var(--plate-edge); color: var(--parchment); }
+.call-meter .mood-rattled, .call-meter .mood-cornered { border-color: oklch(.62 .19 28); color: oklch(.8 .12 28); }
+.call-meter .meter-note { margin: 0; font-size: .9em; color: var(--parchment); opacity: .85; }
+.call-meter .meter-pipe { margin: 0; font-family: ui-monospace, monospace; font-size: 12px; color: oklch(.8 .08 160); }

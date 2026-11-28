@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RateLimiter, buildMessages, characterBrief, confessionAllowed, confirmationAllowed, guardReply, interrogationState } from './craneBrain';
+import { RateLimiter, buildMessages, characterBrief, confessionAllowed, confirmationAllowed, guardReply, interrogationState, callMood } from './craneBrain';
 import { CHARACTERS, CALLERS } from './characters';
 import { SPELL, freshState, isNew, markDiscussed } from './story';
 import type { TalkContext } from './craneBrain';
@@ -91,5 +91,10 @@ describe('interrogation', () => {
     const lark = buildMessages(ctx({ character: 'lucien', question: 'What about this knife?', clues: ['knife'] })).at(-1)!.content;
     expect(lark).toMatch(/does not point at you/);
     expect(buildMessages(ctx()).at(-1)!.content).not.toMatch(/INTERROGATION/);
+  });
+  it('the call meter gets stress, trust, a mood word and the evidence named, found or not; Elias gets none', () => {
+    const m = callMood({ character: 'samuel', question: 'Liar. Explain the knife.', history: [], clues: [] })!;
+    expect(m.confrontedTitle).toBe('The knife'); expect(m.stress).toBeGreaterThanOrEqual(3); expect(['rattled', 'cornered']).toContain(m.mood);
+    expect(callMood({ character: 'elias', question: 'hi', history: [], clues: [] })).toBeUndefined();
   });
 });

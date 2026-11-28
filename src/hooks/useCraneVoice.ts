@@ -37,7 +37,10 @@ function newRecognition(): BrowserRecognition | null {
 /** After Inworld speech-to-text fails, send the browser's transcript directly for this long. */
 const STT_DOWN_MS = 5 * 60_000;
 export type TalkPurpose = 'talk' | 'accuse' | 'spell' | 'dial';
-export type TalkResult = { transcript: string; reply: string; focusId: string | null; purpose: TalkPurpose; character: CharacterId; tone?: Tone; typed?: boolean; note?: string; error?: string; ms: number; empty?: boolean };
+/** The suspect's state on a call, from the server (craneBrain.callMood), plus the Inworld pieces that answered. */
+export type CallMood = { stress: number; trust: number; mood: string; confrontedTitle?: string };
+export type TalkPipeline = { stt?: string; sttMs?: number; llm?: string; llmMs?: number };
+export type TalkResult = { mood?: CallMood; pipeline?: TalkPipeline; transcript: string; reply: string; focusId: string | null; purpose: TalkPurpose; character: CharacterId; tone?: Tone; typed?: boolean; note?: string; error?: string; ms: number; empty?: boolean };
 
 const MIN_GAP_MS = 1200;
 const QUIET_LEVEL = 0.02, QUIET_MS = 2000;
@@ -103,7 +106,7 @@ export function useCraneVoice(getSnapshot: () => TalkSnapshot, onResult: (r: Tal
     const post = async (p: { audio?: string; text?: string }) => {
       const res = await fetch('/api/public/crane-talk', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-Crane-Speech': '1', 'X-Crane-Session': session.current },
         body: JSON.stringify(bodyFor(p)) });
-      const data = await res.json().catch(() => ({ error: `Server error ${res.status}.` })) as { transcript?: string; reply?: string; note?: string; error?: string; empty?: boolean; model?: string; stt?: { status: number; seconds?: number; rate?: number; message?: string }; meta?: ServerMeta };
+      const data = await res.json().catch(() => ({ error: `Server error ${res.status}.` })) as { transcript?: string; reply?: string; note?: string; error?: string; empty?: boolean; model?: string; mood?: CallMood; stt?: { status: number; seconds?: number; rate?: number; message?: string }; meta?: ServerMeta };
       if (p.audio) { countInworld('stt'); noteInworldStatus(data.stt?.status ?? res.status, 'speech-to-text'); }
       if (data.meta?.llmRoute && data.meta.llmRoute !== 'claude' && !data.meta.cached) { countInworld('llm'); const m = /(\d{3})/.exec(data.meta.llmError ?? ''); noteInworldStatus(data.meta.llmRoute === 'inworld-router' ? 200 : m ? Number(m[1]) : 'network', 'LLM'); }
       return { res, data };
@@ -145,7 +148,9 @@ export function useCraneVoice(getSnapshot: () => TalkSnapshot, onResult: (r: Tal
           : { route: 'scripted fallback (server)', ...(meta?.intent ? { intent: meta.intent } : {}), ...(meta?.llmError ? { error: meta.llmError } : {}), reply } } : { brain: { route: `transcribe only (${purpose})`, reply: '' } }),
         ...(data.error ? { error: new Error(data.error) } : {}),
       });
-      result.current({ transcript, reply, focusId, purpose, character, ...(tone ? { tone } : {}), ...(payload.text && !browserText ? { typed: true } : {}), ...(data.note ? { note: data.note } : {}), ms: Math.round(performance.now() - t0), ...(error ? { error } : {}), ...(data.empty && error ? { empty: true } : {}) });
+      const pipeline: TalkPipeline = { stt: payload.audio ? (viaWhisper ? 'Whisper (browser)' : retried ? 'browser speech' : 'Inworld STT') : 'typed', ...(meta?.sttMs !== undefined && !retried && payload.audio ? { sttMs: meta.sttMs } : {}),
+        llm: meta?.cached ? 'reply cache' : meta?.llmRoute === 'inworld-router' ? `Inworld Router · ${meta.model ?? ''}` : meta?.llmRoute === 'claude' ? 'Claude fallback' : 'scripted', ...(meta?.llmMs !== undefined ? { llmMs: meta.llmMs } : {}) };
+      result.current({ transcript, reply, focusId, purpose, character, pipeline, ...(data.mood ? { mood: data.mood } : {}), ...(tone ? { tone } : {}), ...(payload.text && !browserText ? { typed: true } : {}), ...(data.note ? { note: data.note } : {}), ms: Math.round(performance.now() - t0), ...(error ? { error } : {}), ...(data.empty && error ? { empty: true } : {}) });
     } catch (e) {
       if (ac.signal.aborted) return;
       const transcript = payload.text || browserText;

@@ -25,5 +25,5 @@ Recorded effects are by Kenney Vleugels (Kenney.nl), CC0 1.0. They were trimmed/
 - Telephone bell, hang-up, the Warden's Seal breaking, cinematic stingers, evidence and objective tonal layers, dialogue typing, record tones and Crane's thinking shimmer are synthesized with the Web Audio API. All sounds share one context, bus mixer, master limiter and analyser.
 
 ## Logos
-"Built with" marks: Lovable logo from the official Lovable brand kit (lovablebrand.lovable.app), Inworld wordmark from inworld.ai. Trademarks of their owners, used for attribution only.
+"Built with" mark: Inworld wordmark from inworld.ai. Trademarks of their owners, used for attribution only.
 - The gramophone is modelled in code (src/game/props/Decor.tsx).
